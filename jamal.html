@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RiskiScripts Hub</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#08111f;
+    color:white;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 50px;
+    background:#0d1b2a;
+    position:sticky;
+    top:0;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+}
+
+.search-box{
+    width:250px;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#132238;
+    color:white;
+}
+
+.hero{
+    text-align:center;
+    padding:80px 20px;
+    background:linear-gradient(90deg,#0ea5e9,#7c3aed);
+}
+
+.hero h1{
+    font-size:50px;
+    margin-bottom:15px;
+}
+
+.hero p{
+    font-size:18px;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    padding:40px 0;
+}
+
+.upload-section{
+    background:#132238;
+    padding:25px;
+    border-radius:15px;
+    margin-bottom:40px;
+}
+
+.upload-section h2{
+    margin-bottom:20px;
+}
+
+.input-box{
+    width:100%;
+    padding:15px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:8px;
+    background:#08111f;
+    color:white;
+}
+
+textarea{
+    width:100%;
+    height:180px;
+    padding:15px;
+    border:none;
+    border-radius:8px;
+    background:#08111f;
+    color:white;
+    resize:none;
+}
+
+.btn{
+    margin-top:15px;
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    background:#0ea5e9;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover{
+    background:#0284c7;
+}
+
+.script-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+}
+
+.script-card{
+    background:#132238;
+    padding:20px;
+    border-radius:15px;
+    transition:0.3s;
+}
+
+.script-card:hover{
+    transform:translateY(-5px);
+}
+
+.script-card h3{
+    margin-bottom:10px;
+}
+
+.script-card p{
+    margin-bottom:15px;
+    color:#94a3b8;
+}
+
+pre{
+    background:#08111f;
+    padding:15px;
+    border-radius:8px;
+    overflow:auto;
+    margin-bottom:15px;
+}
+
+.card-buttons{
+    display:flex;
+    gap:10px;
+}
+
+.copy-btn{
+    background:#22c55e;
+}
+
+.delete-btn{
+    background:#ef4444;
+}
+
+footer{
+    text-align:center;
+    padding:30px;
+    background:#0d1b2a;
+    margin-top:50px;
+}
+
+@media(max-width:768px){
+    header{
+        flex-direction:column;
+        gap:15px;
+    }
+
+    .hero h1{
+        font-size:35px;
+    }
+
+    .search-box{
+        width:100%;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">RiskiScripts</div>
+    <input type="text" class="search-box" id="searchBox" placeholder="Search scripts...">
+</header>
+
+<section class="hero">
+    <h1>Roblox Script Hub</h1>
+    <p>Upload, Save, Copy, and Manage Your Roblox Scripts Easily</p>
+</section>
+
+<div class="container">
+
+    <div class="upload-section">
+        <h2>Upload New Script</h2>
+        <input type="text" id="scriptTitle" class="input-box" placeholder="Script Title">
+        <textarea id="scriptCode" placeholder="Paste your script here..."></textarea>
+        <button class="btn" onclick="uploadScript()">Upload Script</button>
+    </div>
+
+    <div class="script-grid" id="scriptGrid"></div>
+
+</div>
+
+<footer>
+    © 2026 RiskiScripts Hub - All Rights Reserved
+</footer>
+
+<script>
+let scripts = JSON.parse(localStorage.getItem("scripts")) || [
+    {
+        title:"Evomon Script OP",
+        code:"loadstring(game:HttpGet('https://example.com'))()"
+    },
+    {
+        title:"Grow a Garden Auto Farm",
+        code:"loadstring(game:HttpGet('https://garden.com'))()"
+    },
+    {
+        title:"Attack on Titan Revolution",
+        code:"loadstring(game:HttpGet('https://aot.com'))()"
+    }
+];
+
+function saveScripts(){
+    localStorage.setItem("scripts", JSON.stringify(scripts));
+}
+
+function uploadScript(){
+    const title = document.getElementById("scriptTitle").value.trim();
+    const code = document.getElementById("scriptCode").value.trim();
+
+    if(title === "" || code === ""){
+        alert("Fill all fields first.");
+        return;
+    }
+
+    scripts.push({
+        title:title,
+        code:code
+    });
+
+    saveScripts();
+    renderScripts();
+
+    document.getElementById("scriptTitle").value = "";
+    document.getElementById("scriptCode").value = "";
+}
+
+function copyScript(index){
+    navigator.clipboard.writeText(scripts[index].code);
+    alert("Script copied successfully.");
+}
+
+function deleteScript(index){
+    if(confirm("Delete this script?")){
+        scripts.splice(index,1);
+        saveScripts();
+        renderScripts();
+    }
+}
+
+function renderScripts(filter=""){
+    const scriptGrid = document.getElementById("scriptGrid");
+    scriptGrid.innerHTML = "";
+
+    scripts
+    .filter(script =>
+        script.title.toLowerCase().includes(filter.toLowerCase())
+    )
+    .forEach((script,index)=>{
+        scriptGrid.innerHTML += `
+        <div class="script-card">
+            <h3>${script.title}</h3>
+            <p>Ready to use Roblox Executor</p>
+            <pre>${script.code}</pre>
+            <div class="card-buttons">
+                <button class="btn copy-btn" onclick="copyScript(${index})">Copy</button>
+                <button class="btn delete-btn" onclick="deleteScript(${index})">Delete</button>
+            </div>
+        </div>
+        `;
+    });
+}
+
+document.getElementById("searchBox").addEventListener("input", function(){
+    renderScripts(this.value);
+});
+
+renderScripts();
+</script>
+
+</body>
+</html>
